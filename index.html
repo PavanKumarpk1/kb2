@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Friendship Day!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 30px 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      color: #ff4b2b;
+      margin-bottom: 15px;
+      font-size: 1.8rem;
+    }
+
+    p {
+      color: #555;
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 15px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: #ff4b2b;
+    }
+
+    button {
+      background: linear-gradient(to right, #ff416c, #ff4b2b);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(255, 75, 43, 0.3);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .sarcasm {
+      color: #d9534f;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      min-height: 24px;
+    }
+
+    .final-title {
+      color: #28a745;
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .final-text {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- STEP 1 -->
+    <div id="step-1">
+      <h1>Happy Friendship Day! ✨</h1>
+      <p>
+        Through all the chaotic moments, weird conversations, and endless time together, 
+        I'm glad to have you around and honestly, you should be too! 😉 
+        Hope you have an awesome day!
+      </p>
+      <p style="font-weight: bold; color: #333;">Leave a message for me below:</p>
+      <textarea id="friendMessage" rows="4" placeholder="Type your message here..."></textarea>
+      <button onclick="goToStep2()">Next →</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step-2" class="hidden">
+      <h1>Hold up... 🛑</h1>
+      <p>
+        Look, I know you've made your fair share of mistakes recently. 
+        Because I'm generous, I'll forgive you right now... 
+        <strong>IF</strong> you type <code>sorry</code> below.
+      </p>
+      <p style="font-size: 0.85rem; color: #888;">(And yes, it is case-sensitive 😉)</p>
+      
+      <input type="text" id="sorryInput" placeholder="Type sorry here..." />
+      <button onclick="checkSorry()">Submit Apology</button>
+      <div id="sarcasmBox" class="sarcasm"></div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step-3" class="hidden">
+      <h1 class="final-title">Apology Accepted! 🎉</h1>
+      <p class="final-text">Good girl, fucking call me now. 📞</p>
+    </div>
+  </div>
+
+  <script>
+    const sarcasticRemarks = [
+      "Nice try, but standard ego isn't going to pass here. Type 'sorry'.",
+      "Is your keyboard broken or do you not know how to spell 'sorry'?",
+      "Wrong answer! Does it look like I asked for your opinion?",
+      "Close... actually, not close at all. Try 'sorry'.",
+      "A for effort, F for typing 'sorry'. Try again!",
+      "Still waiting... Apology pending...",
+      "Nope. Lowercase, exact letters: s-o-r-r-y. It's not rocket science!"
+    ];
+
+    let sarcasmIndex = 0;
+    let sorryAttempts = 0;
+
+    function goToStep2() {
+      const userMsg = document.getElementById('friendMessage').value;
+
+      // Send Step 1 message to Render logs
+      if (userMsg.trim() !== "") {
+        fetch('/api/log-message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'initial_message', message: userMsg })
+        });
+      }
+
+      document.getElementById('step-1').classList.add('hidden');
+      document.getElementById('step-2').classList.remove('hidden');
+    }
+
+    function checkSorry() {
+      const input = document.getElementById('sorryInput').value;
+      const sarcasmBox = document.getElementById('sarcasmBox');
+      sorryAttempts++;
+
+      // Strict case-sensitive check for "sorry"
+      if (input === "sorry") {
+        // Send success details to Render logs
+        fetch('/api/log-message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'sorry_success',
+            attempts: sorryAttempts
+          })
+        });
+
+        document.getElementById('step-2').classList.add('hidden');
+        document.getElementById('step-3').classList.remove('hidden');
+      } else {
+        // Send failed attempt details to Render logs
+        fetch('/api/log-message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'sorry_attempt',
+            attemptNumber: sorryAttempts,
+            typed: input
+          })
+        });
+
+        // Show sarcastic answer and cycle through options
+        sarcasmBox.textContent = sarcasticRemarks[sarcasmIndex];
+        sarcasmIndex = (sarcasmIndex + 1) % sarcasticRemarks.length;
+        document.getElementById('sorryInput').value = ""; // Clear input for next try
+      }
+    }
+  </script>
+
+</body>
+</html>
